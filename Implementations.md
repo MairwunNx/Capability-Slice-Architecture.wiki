@@ -59,7 +59,5 @@ An implementation may leave these out. Once it offers one of them, though, the b
 | Implementation | Platforms | Status |
 |---|---|---|
 | 📦 [Capsa](https://github.com/MairwunNx/Capsa) | Kotlin Multiplatform: Android, iOS, macOS, and the JVM, with Compose Multiplatform | 0.99 preview |
-| F# and Avalonia.FuncUI | .NET desktop | Planned |
-| Swift and SwiftUI | iOS and macOS | Planned |
 
 Capsa follows every rule of CSA and holds more: the API, the hosts, the test harness, and skills for AI agents. When Capsa and this wiki disagree, the wiki wins, and Capsa gets fixed.
