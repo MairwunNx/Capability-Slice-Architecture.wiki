@@ -1,0 +1,1 @@
+🍰 [Capability Slice Architecture](https://github.com/MairwunNx/Capability-Slice-Architecture) · 📦 [Capsa](https://github.com/MairwunNx/Capsa), the Kotlin implementation · 🍕 [Feature-Action Architecture](https://github.com/MairwunNx/Feature-Action-Architecture), the same idea for backends · MIT license
