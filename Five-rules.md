@@ -1,6 +1,6 @@
 # Five rules
 
-Five rules keep capabilities apart and the host thin. Each rule below comes with code that breaks it and code that follows it. The examples use one screen: a post with a like, comments, and a reply form.
+Five rules keep capabilities apart and the host thin. Each rule below comes with code that breaks it and code that follows it. The broken code is a sketch of the mistake and doesn’t compile. The fixed code runs on [Capsa](https://github.com/MairwunNx/Capsa). The examples use one screen: a post with a like, comments, and a reply form.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/Capability-Slice-Architecture/master/docs/images/rules-dark.svg">
@@ -19,7 +19,7 @@ Five rules keep capabilities apart and the host thin. Each rule below comes with
 
 A layout block is how the screen looks today. A scenario is what the user does, and it often spans several blocks. The like button sits on the post and on every comment, but liking is one scenario: a tap, a request, a rollback.
 
-❌ One capability per block. The like logic lives twice and drifts apart:
+❌ **Broken on purpose, don’t copy it.** One capability per block. The like logic lives twice and drifts apart:
 
 ```kotlin
 val header = capability("header", HeaderSlice()) {
@@ -42,7 +42,7 @@ val likes = capability("likes", LikesSlice()) {
 
 The host connects pieces. A condition that means something for the product belongs in a capability, where a test sees it.
 
-❌ The host decides when to show the paywall:
+❌ **Broken on purpose, don’t copy it.** The host decides when to show the paywall:
 
 ```kotlin
 on<OpenReplies> {
@@ -68,7 +68,7 @@ on<OpenPaywall> { router.openPaywall() }
 
 Two capabilities that call each other become one capability in two files. Facts keep them apart: one publishes a signal, and any number of others react.
 
-❌ The form reads the slice of the comments and calls them directly:
+❌ **Broken on purpose, don’t copy it.** The form reads the slice of the comments and calls them directly:
 
 ```kotlin
 on<ReplySent> { state, fact ->
@@ -92,7 +92,7 @@ on<ReplyPosted> { state, fact -> state.copy(items = state.items + fact.reply).co
 
 The logic says what should happen outside, as data. Only the host touches the router, the snackbar, and the analytics SDK. So the logic tests without them, and the host stays the one place that knows the platform.
 
-❌ The capability holds a router and an analytics client:
+❌ **Broken on purpose, don’t copy it.** The capability holds a router and an analytics client:
 
 ```kotlin
 context(_: CapabilityScope)
