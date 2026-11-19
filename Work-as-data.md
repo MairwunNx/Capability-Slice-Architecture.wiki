@@ -83,6 +83,7 @@ fun interface LikeReader {
 
 private val SAVE = WorkKey("save")
 
+context(_: CapabilityScope)
 fun likes(api: LikeApi, reader: LikeReader) = capability("likes", LikeSlice()) {
     on<LikeClicked> { state, _ ->
         val liked = !state.shown.liked

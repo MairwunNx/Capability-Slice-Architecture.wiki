@@ -95,6 +95,7 @@ The logic says what should happen outside, as data. Only the host touches the ro
 ❌ The capability holds a router and an analytics client:
 
 ```kotlin
+context(_: CapabilityScope)
 fun likes(api: LikeApi, router: Router, analytics: Analytics) = capability("likes", LikesSlice()) {
     on<LikeFailed> { state, _ ->
         router.showSnackbar("Couldn’t save the like")
