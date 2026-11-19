@@ -4,7 +4,7 @@ CSA has a short vocabulary, and every word in it has one job. The rest of the wi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/Capability-Slice-Architecture/master/docs/images/vocabulary-dark.svg">
-  <img alt="The vocabulary as cards: intent, signal, fact, capability, slice, work, effect, slot, and host" src="https://raw.githubusercontent.com/MairwunNx/Capability-Slice-Architecture/master/docs/images/vocabulary-light.svg">
+  <img alt="The vocabulary as cards: intent, signal, fact, capability, slice, decision, work, effect, projection, ports, host, and slot" src="https://raw.githubusercontent.com/MairwunNx/Capability-Slice-Architecture/master/docs/images/vocabulary-light.svg">
 </picture>
 
 ## Terms
