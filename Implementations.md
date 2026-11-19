@@ -45,12 +45,14 @@ An implementation that calls itself CSA gives every guarantee below. The names o
 
 The [README](https://github.com/MairwunNx/Capability-Slice-Architecture#implementations) sums the contract up in three of these: one queue of facts, stale signals dropped, each effect delivered once.
 
-## Optional, but recommended
+## Optional features
 
-- Pausing a subscription while the screen is hidden, and restarting it from the current value.
-- Saving chosen slices across process death. A broken snapshot falls back to the initial slice.
-- Projections that join several slices and report a failure through the same debug and release policy.
-- A journal of facts and decisions for debug builds.
+An implementation may leave these out. Once it offers one of them, though, the behaviour below is part of the contract: a capability relies on it on every implementation that has the feature.
+
+- [ ] **Pausing a subscription while the screen is hidden.** The runtime stops a subscription that asked for it when the screen hides and starts it again when the screen comes back. The subscription starts from the current value, not from where it stopped, and no signal of the stopped run reaches a capability. A one-shot work and a subscription that didn’t ask keep running.
+- [ ] **Saving chosen slices across process death.** A restored slice replaces the initial one before the first fact. A broken snapshot never breaks the screen: the runtime reports it through the debug and release policy, and the capability starts from its initial slice.
+- [ ] **Projections that join several slices.** A failing projection goes through the same debug and release policy as a failing decision.
+- [ ] **A journal of facts and decisions.** It records every fact and the decision it caused, in queue order. It only watches: the screen behaves the same with the journal on or off.
 
 ## Implementations
 
