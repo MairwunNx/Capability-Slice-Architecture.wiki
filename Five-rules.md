@@ -33,8 +33,13 @@ val commentList = capability("comments", CommentsSlice()) {
 ✅ One capability per scenario. It handles the like wherever the button sits:
 
 ```kotlin
-val likes = capability("likes", LikesSlice()) {
-    on<LikeClicked> { state, fact -> /* fact.target is the post or a comment */ }
+context(_: CapabilityScope)
+fun likes() = capability("likes", LikesSlice()) {
+    on<LikeClicked> { state, fact ->
+        // fact.target is the post or a comment
+        val liked = if (fact.target in state.liked) state.liked - fact.target else state.liked + fact.target
+        state.copy(liked = liked).commit()
+    }
 }
 ```
 
@@ -54,14 +59,19 @@ on<OpenReplies> {
 
 ```kotlin
 // in the capability
-on<RepliesClicked> { state, _ ->
-    val effect = if (state.premium || state.replies < 3) OpenReplies(state.postId) else OpenPaywall
-    state.commit(effect)
+context(_: CapabilityScope)
+fun replies() = capability("replies", RepliesSlice()) {
+    on<RepliesClicked> { state, _ ->
+        val effect = if (state.premium || state.replies < 3) OpenReplies(state.postId) else OpenPaywall
+        state.commit(effect)
+    }
 }
 
 // in the host
-on<OpenReplies> { router.openReplies(it.postId) }
-on<OpenPaywall> { router.openPaywall() }
+val handlers = effectHandlers {
+    on<OpenReplies> { router.openReplies(it.postId) }
+    on<OpenPaywall> { router.openPaywall() }
+}
 ```
 
 ## 3. The runtime is the only bus
@@ -81,11 +91,15 @@ on<ReplySent> { state, fact ->
 ✅ The form reports what happened, and the comments react on their own:
 
 ```kotlin
-// form
-on<ReplySent> { state, fact -> state.copy(text = "").commit(ReplyPosted(fact.reply)) }
+context(_: CapabilityScope)
+fun replyForm() = capability("replyForm", ReplyFormSlice()) {
+    on<ReplySent> { state, fact -> state.copy(text = "").commit(ReplyPosted(fact.reply)) }
+}
 
-// comments
-on<ReplyPosted> { state, fact -> state.copy(items = state.items + fact.reply).commit() }
+context(_: CapabilityScope)
+fun comments() = capability("comments", CommentsSlice()) {
+    on<ReplyPosted> { state, fact -> state.copy(items = state.items + fact.reply).commit() }
+}
 ```
 
 ## 4. Side effects live at the edge
@@ -108,7 +122,10 @@ fun likes(api: LikeApi, router: Router, analytics: Analytics) = capability("like
 ✅ The capability returns effects, and the host performs them:
 
 ```kotlin
-on<LikeFailed> { state, _ -> state.rolledBack().commit(effects = listOf(ShowLikeError, TrackLikeFailed)) }
+context(_: CapabilityScope)
+fun likes() = capability("likes", LikesSlice()) {
+    on<LikeFailed> { state, _ -> state.rolledBack().commit(effects = listOf(ShowLikeError, TrackLikeFailed)) }
+}
 ```
 
 [Effects](Effects) explains the door they leave through.
