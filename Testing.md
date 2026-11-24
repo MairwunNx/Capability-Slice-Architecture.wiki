@@ -20,7 +20,7 @@ A pure replay folds facts through `decide` and needs nothing else. Here it drive
 ```kotlin
 @Test
 fun `a tap shows the like at once`() {
-    val replay = likes(api = { error("unused") }).replay(LikeClicked)
+    val replay = inCapabilityScope { likes(api = { error("unused") }) }.replay(LikeClicked)
 
     assertEquals(LikeSlice(liked = true, likes = 1), replay.state)
     assertEquals(1, replay.works.size)
@@ -33,7 +33,7 @@ A runtime test runs works too, on a virtual clock:
 @Test
 fun `typing faster than the debounce sends one request`() = runTest {
     val queries = mutableListOf<String>()
-    val search = search(api = { query -> queries += query; emptyList() })
+    val search = inCapabilityScope { search(api = { query -> queries += query; emptyList() }) }
     val harness = capsaHarness(search)
 
     harness.append(QueryChanged("c"))
