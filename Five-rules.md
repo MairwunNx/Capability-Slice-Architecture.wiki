@@ -22,11 +22,11 @@ A layout block is how the screen looks today. A scenario is what the user does, 
 ❌ **Broken on purpose, don’t copy it.** One capability per block. The like logic lives twice and drifts apart:
 
 ```kotlin
-val header = capability("header", HeaderSlice()) {
-    on<PostLikeClicked> { state, _ -> /* optimistic like, request, rollback */ }
+val header = capability<HeaderSlice, HeaderIntent, HeaderSignal>(name = "header", initial = HeaderSlice()) {
+    onIntent<PostLikeClicked> { state, _ -> /* optimistic like, request, rollback */ }
 }
-val commentList = capability("comments", CommentsSlice()) {
-    on<CommentLikeClicked> { state, fact -> /* the same like again, slightly different */ }
+val commentList = capability<CommentsSlice, CommentsIntent, CommentsSignal>(name = "comments", initial = CommentsSlice()) {
+    onIntent<CommentLikeClicked> { state, intent -> /* the same like again, slightly different */ }
 }
 ```
 
@@ -34,11 +34,11 @@ val commentList = capability("comments", CommentsSlice()) {
 
 ```kotlin
 context(_: CapabilityScope)
-fun likes() = capability("likes", LikesSlice()) {
-    on<LikeClicked> { state, fact ->
-        // fact.target is the post or a comment
-        val liked = if (fact.target in state.liked) state.liked - fact.target else state.liked + fact.target
-        state.copy(liked = liked).commit()
+fun likes() = capability<LikesSlice, LikeIntent, Nothing>(name = "likes", initial = LikesSlice()) {
+    onIntent<LikeClicked> { state, intent ->
+        // intent.target is the post or a comment
+        val liked = if (intent.target in state.liked) state.liked - intent.target else state.liked + intent.target
+        Decision(state = state.copy(liked = liked))
     }
 }
 ```
@@ -60,10 +60,10 @@ on<OpenReplies> {
 ```kotlin
 // in the capability
 context(_: CapabilityScope)
-fun replies() = capability("replies", RepliesSlice()) {
-    on<RepliesClicked> { state, _ ->
+fun replies() = capability<RepliesSlice, RepliesIntent, Nothing>(name = "replies", initial = RepliesSlice()) {
+    onIntent<RepliesClicked> { state, _ ->
         val effect = if (state.premium || state.replies < 3) OpenReplies(state.postId) else OpenPaywall
-        state.commit(effect)
+        Decision(state = state, effect = effect)
     }
 }
 
@@ -81,10 +81,10 @@ Two capabilities that call each other become one capability in two files. Facts 
 ❌ **Broken on purpose, don’t copy it.** The form reads the slice of the comments and calls them directly:
 
 ```kotlin
-on<ReplySent> { state, fact ->
+onIntent<ReplySent> { state, intent ->
     val known = comments.state.value.items // reads a neighbour’s slice
     comments.refresh()                     // calls a neighbour
-    state.copy(text = "").commit()
+    Decision(state = state.copy(text = ""))
 }
 ```
 
@@ -92,13 +92,13 @@ on<ReplySent> { state, fact ->
 
 ```kotlin
 context(_: CapabilityScope)
-fun replyForm() = capability("replyForm", ReplyFormSlice()) {
-    on<ReplySent> { state, fact -> state.copy(text = "").commit(ReplyPosted(fact.reply)) }
+fun replyForm() = capability<ReplyFormSlice, ReplyFormIntent, ReplyFormSignal>(name = "replyForm", initial = ReplyFormSlice()) {
+    onIntent<ReplySent> { state, intent -> Decision(state = state.copy(text = ""), signal = ReplyPosted(intent.reply)) }
 }
 
 context(_: CapabilityScope)
-fun comments() = capability("comments", CommentsSlice()) {
-    on<ReplyPosted> { state, fact -> state.copy(items = state.items + fact.reply).commit() }
+fun comments() = capability<CommentsSlice, Nothing, Nothing>(name = "comments", initial = CommentsSlice()) {
+    onSignal<ReplyPosted> { state, posted -> Decision(state = state.copy(items = state.items + posted.reply)) }
 }
 ```
 
@@ -110,11 +110,11 @@ The logic says what should happen outside, as data. Only the host touches the ro
 
 ```kotlin
 context(_: CapabilityScope)
-fun likes(api: LikeApi, router: Router, analytics: Analytics) = capability("likes", LikesSlice()) {
-    on<LikeFailed> { state, _ ->
+fun likes(api: LikeApi, router: Router, analytics: Analytics) = capability<LikesSlice, LikeIntent, LikeSignal>(name = "likes", initial = LikesSlice()) {
+    onSignal<LikeFailed> { state, _ ->
         router.showSnackbar("Couldn’t save the like")
         analytics.log("like_failed")
-        state.rolledBack().commit()
+        Decision(state = state.rolledBack())
     }
 }
 ```
@@ -123,8 +123,8 @@ fun likes(api: LikeApi, router: Router, analytics: Analytics) = capability("like
 
 ```kotlin
 context(_: CapabilityScope)
-fun likes() = capability("likes", LikesSlice()) {
-    on<LikeFailed> { state, _ -> state.rolledBack().commit(effects = listOf(ShowLikeError, TrackLikeFailed)) }
+fun likes() = capability<LikesSlice, LikeIntent, LikeSignal>(name = "likes", initial = LikesSlice()) {
+    onSignal<LikeFailed> { state, _ -> Decision(state = state.rolledBack(), effects = listOf(ShowLikeError, TrackLikeFailed)) }
 }
 ```
 

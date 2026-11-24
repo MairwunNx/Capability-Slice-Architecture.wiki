@@ -11,7 +11,7 @@ data class OpenAuthor(val authorId: Long) : Effect
 data object ShowLikeError : Effect
 data class TrackLike(val liked: Boolean) : Effect
 
-on<AuthorClicked> { state, _ -> state.commit(OpenAuthor(state.authorId)) }
+onIntent<AuthorClicked> { state, _ -> Decision(state = state, effect = OpenAuthor(state.authorId)) }
 ```
 
 The host maps each effect type to a handler:
