@@ -33,7 +33,7 @@ Elm gave the world the loop CSA runs on: a message, a pure `update`, a new model
 
 ## Feature-Action Architecture
 
-[Feature-Action Architecture](https://github.com/MairwunNx/Feature-Action-Architecture) is my architecture for backends, and CSA grows from it. FAA slices a backend by domain and replaces service classes with explicit actions, one function per job. CSA brings the same instinct to client apps: slice by scenario, keep each unit small, make every dependency explicit.
+[Feature-Action Architecture](https://github.com/MairwunNx/Feature-Action-Architecture) is my architecture for backends, and CSA grows from it. FAA slices a backend by scenario, one feature per user scenario, and replaces service classes with explicit actions, one function per job. CSA brings the same instinct to client apps: keep each unit small, make every dependency explicit.
 
 The difference is the state. A backend action handles a request and forgets it. A client screen remembers, redraws, and races the user’s taps against slow answers. So CSA adds what a backend doesn’t need: slices, a queue of facts, works with cancellation policies, and effects for the host.
 
