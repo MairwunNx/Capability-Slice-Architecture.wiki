@@ -1,4 +1,4 @@
-# 🍰 Capability Slice Architecture
+# Capability Slice Architecture
 
 Capability Slice Architecture (CSA) is an architecture for client apps with declarative UI: Compose, Compose Multiplatform, SwiftUI, Avalonia.FuncUI. You cut a screen into small capabilities, one per user scenario, and each capability owns its own slice of state.
 
